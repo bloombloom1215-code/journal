@@ -176,6 +176,9 @@ img.ld{min-height:120px;background:var(--line);border:0}
 .rrow.dragging{opacity:.75;border-color:var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .rhandle{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;font-size:20px;line-height:1;color:var(--muted);padding:4px 8px}
 .rtext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-more{margin-top:8px;font-size:13px;color:var(--muted)}
+.b-more summary{cursor:pointer;width:fit-content}
+.b-more .b-detail{font-size:15px}
 .composer .f{display:flex;flex-direction:column;gap:4px}
 .composer label{font-size:12px;color:var(--muted)}
 .q-item{padding:10px 0;border-top:1px solid var(--line)}
@@ -329,7 +332,7 @@ function linkWords(a,b,type,diff){if(!a||!b||a===b)return;
   const old=S.vgroups.find(g=>g.type===type&&(g.ids.includes(a)||g.ids.includes(b)));
   const g=old?{...old,ids:[...new Set([...old.ids,a,b])],diff:diff||old.diff}:{id:uid(),type,ids:[a,b],diff:diff||''};
   put('vgroups',g)}
-const DET={질문:'질문에 대한 자세한 생각',생각:'생각에 대한 자세한 내용',인용:'이 문장에 대한 생각',그림:'그림에 대한 자세한 내용'};
+const DET={질문:'질문에 대한 자세한 생각',생각:'생각에 대한 자세한 내용',인용:'이 문장에 대한 생각',다짐:'자세한 내용',그림:'그림에 대한 자세한 내용'};
 let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem('readlog-recent')||'[]')}catch(e){}
 function touchBook(id){RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,8);try{localStorage.setItem('readlog-recent',JSON.stringify(RECENT))}catch(e){}}
 const ST_ORDER={'읽는 중':0,'멈춤':1,'읽을 책':2,'완독':3};
@@ -605,7 +608,7 @@ function lightbox(id){const v=PH[id];if(!v)return;const d=document.createElement
   d.addEventListener('click',()=>d.remove());document.addEventListener('keydown',function k(ev){if(ev.key==='Escape'){d.remove();document.removeEventListener('keydown',k)}});document.body.appendChild(d)}
 
 /* 상세 내용: 평소엔 전체(형광 표시), '핵심만 보기'에서는 칠한 문장만 */
-const det=n=>{if(!n.detail)return'';if(CORE){const m=marksOf(n.detail);return m.length?`<ul class="b-detail core">${m.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+const det=n=>{if(!n.detail)return'';if(CORE){const m=marksOf(n.detail);return m.length?`<ul class="b-detail core">${m.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<details class="b-more"><summary>자세한 내용 보기 · 칠한 문장 없음</summary><div class="b-detail">${hl(n.detail)}</div></details>`}
   return`<div class="b-detail">${hl(n.detail)}</div>`};
 const coreText=t=>{if(!CORE)return hl(t);const m=marksOf(t);return m.length?m.map(esc).join(' … '):hl(t)};
 function blockHTML(n){
@@ -618,7 +621,7 @@ function blockHTML(n){
     return`<div class="blk">${del}${n.detail?`<div class="b-head">${hl(n.text)}</div>`:`<div class="b-생각${CORE&&!marksOf(n.text).length?' clamp':''}">${coreText(n.text)}</div>`}${pg}${imgsHTML(n)}${det(n)}${ls}</div>`}
   if(n.type==='인용')return`<div class="blk">${del}<div class="b-인용">${hl(n.text)}${n.page?`<div class="qmeta page">${n.page}쪽</div>`:''}</div>${imgsHTML(n)}${det(n)}</div>`;
   if(n.type==='그림')return`<div class="blk">${del}${imgsHTML(n)}${n.text?`<div class="b-cap">${hl(n.text)}</div>`:''}${det(n)}</div>`;
-  return`<div class="blk">${del}<div class="b-다짐">${hl(n.text)}</div>${imgsHTML(n)}</div>`}
+  return`<div class="blk">${del}<div class="b-다짐">${hl(n.text)}</div>${imgsHTML(n)}${det(n)}</div>`}
 
 function vBook(){
   const b=book(V.book)||book(RECENT[0])||[...S.books].sort(bookSort)[0];if(!b)return'<p class="muted">주제 탭에서 책을 먼저 추가해 주세요.</p>';V.book=b.id;
